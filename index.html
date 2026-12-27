@@ -13,7 +13,26 @@
       <h1>Weather Buddy</h1>
       
       <section class="weather-card">
-        <h2>Edinburgh</h2>
+        <form id="location-search-form">
+          <label for="location-search">Search UK locations</label>
+          <input
+            type="search"
+            id="location-search"
+            minlength="2"
+            required
+          >
+          <button type="submit">Search</button>
+        </form>
+
+<p id="location-search-status" role="status"></p>
+        <label for="location-select">Location</label>
+        
+        <select id="location-select">
+          <option value="edinburgh">Edinburgh</option>
+          <option value="glasgow">Glasgow</option>
+          <option value="london">London</option>
+          <option value="manchester">Manchester</option>
+        </select>
         <p class="temperature" id="temperature-value">--°C</p>
         <p id="weather-condition">--</p>
         <p>Feels like: <span id="feels-like-value">--°C</span></p>
@@ -29,6 +48,7 @@
         Weather data by
         <a href="https://open-meteo.com/">Open-Meteo</a>
         (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+        · Location data by <a href="https://www.geonames.org/">GeoNames</a>
       </footer>
 
     </main>
