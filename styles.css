@@ -22,3 +22,9 @@ body {
   font-size: 48px;
   font-weight: bold;
 }
+
+.data-attribution {
+  font-size: 0.8rem;
+  color: #486581;
+  text-align: center;
+}
