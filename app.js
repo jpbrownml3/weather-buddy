@@ -1,9 +1,54 @@
+// Location configuration
+let locations = {
+  edinburgh: { latitude: 55.95, longitude: -3.19 },
+  glasgow: { latitude: 55.86, longitude: -4.25 },
+  london: { latitude: 51.51, longitude: -0.13 },
+  manchester: { latitude: 53.48, longitude: -2.24 }
+};
 
+// Element references
+const locationSelect =
+  document.getElementById("location-select");
+
+const locationSearchForm =
+  document.getElementById("location-search-form");
+
+const locationSearchInput =
+  document.getElementById("location-search");
+
+const locationSearchStatus =
+  document.getElementById("location-search-status");
+
+const locationSearchButton =
+  locationSearchForm.querySelector("button");
+
+// Search for locations within the UK
+async function fetchLocations(searchTerm) {
+  const params = new URLSearchParams({
+    name: searchTerm,
+    count: "10",
+    countryCode: "GB"
+  });
+
+  const url =
+    "https://geocoding-api.open-meteo.com/v1/search?" +
+    params.toString();
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Location search failed");
+  }
+
+  const data = await response.json();
+
+  return data.results ?? [];
+}
 
 // Retrieve current weather data from Open-Meteo
-async function fetchCurrentWeather() {
+async function fetchCurrentWeather(location) {
   const url = "https://api.open-meteo.com/v1/forecast" +
-    "?latitude=55.95&longitude=-3.19" +
+    `?latitude=${location.latitude}&longitude=${location.longitude}` +
     "&current=temperature_2m,apparent_temperature," +
     "wind_speed_10m,weather_code";
 
@@ -87,17 +132,112 @@ function updateWeather(weather) {
     getRecommendation(weather.feelsLike);
 }
 
-// Retrieve and display weather on application startup
+// Clear weather readings and display the application status
+function showWeatherStatus(message) {
+  document.getElementById("temperature-value").textContent = "--°C";
+  document.getElementById("weather-condition").textContent = "--";
+  document.getElementById("feels-like-value").textContent = "--°C";
+  document.getElementById("wind-speed-value").textContent = "-- km/h";
+  document.getElementById("clothing-recommendation").textContent =
+    message;
+}
+
+// Prevent interactions while location requests are running
+function setLocationControlsDisabled(disabled) {
+  locationSelect.disabled = disabled;
+  locationSearchInput.disabled = disabled;
+  locationSearchButton.disabled = disabled;
+}
+
+// Retrieve and display weather for the selected location
 async function loadWeather() {
+  setLocationControlsDisabled(true);
+  showWeatherStatus("Loading weather...");
+
   try {
-    const weather = await fetchCurrentWeather();
+    const location = locations[locationSelect.value];
+    const weather = await fetchCurrentWeather(location);
     updateWeather(weather);
   } catch (error) {
-    document.getElementById("clothing-recommendation").textContent =
-      "Unable to load weather data.";
+    showWeatherStatus("Unable to load weather data.");
     console.error(error);
+  } finally {
+    setLocationControlsDisabled(false);
   }
 }
+
+// Populate the dropdown with matching locations
+function populateLocations(results) {
+  locations = {};
+
+  const placeholder = document.createElement("option");
+  placeholder.textContent = "Choose a location";
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+
+  locationSelect.replaceChildren(placeholder);
+
+  for (const result of results) {
+    const locationId = String(result.id);
+
+    locations[locationId] = {
+      latitude: result.latitude,
+      longitude: result.longitude
+    };
+
+    const option = document.createElement("option");
+
+    option.value = locationId;
+    option.textContent =
+      [result.name, result.admin2, result.admin1]
+        .filter(Boolean)
+        .join(", ");
+
+    locationSelect.appendChild(option);
+  }
+
+  showWeatherStatus("Select a location.");
+}
+
+// Handle location search submissions
+async function searchLocations(event) {
+  event.preventDefault();
+
+  const searchTerm = locationSearchInput.value.trim();
+
+  if (searchTerm.length < 2) {
+  locationSearchStatus.textContent =
+    "Enter at least two characters.";
+  return;
+}
+
+  locationSearchStatus.textContent = "Searching...";
+  setLocationControlsDisabled(true);
+
+  try {
+    const results = await fetchLocations(searchTerm);
+
+    if (results.length === 0) {
+      locationSearchStatus.textContent = "No matching locations.";
+      return;
+    }
+    
+    populateLocations(results);
+
+    locationSearchStatus.textContent =
+      `${results.length} locations found.`;
+  } catch (error) {
+    locationSearchStatus.textContent = "Location search failed.";
+    console.error(error);
+  } finally {
+    setLocationControlsDisabled(false);
+  }
+}
+
+// Event listeners
+locationSelect.addEventListener("change", loadWeather);
+locationSearchForm.addEventListener("submit", searchLocations);
 
 // Initialise the application
 loadWeather();

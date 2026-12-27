@@ -28,3 +28,11 @@ body {
   color: #486581;
   text-align: center;
 }
+
+#location-search,
+#location-select {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+}
