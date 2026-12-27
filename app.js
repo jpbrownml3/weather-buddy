@@ -1,6 +1,21 @@
-// Element references
-const temperatureSlider =
-  document.getElementById("temperature-slider");
+
+
+// Retrieve current weather data from Open-Meteo
+async function fetchCurrentTemperature() {
+  const url = "https://api.open-meteo.com/v1/forecast" +
+    "?latitude=55.95&longitude=-3.19" +
+    "&current=temperature_2m";
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Weather request failed");
+  }
+
+  const data = await response.json();
+
+  return data.current.temperature_2m;
+}
 
 // Business logic
 function getRecommendation(temperature) {
@@ -12,9 +27,7 @@ function getRecommendation(temperature) {
 }
 
 // Update the user interface
-function updateWeather() {
-  const temperature = Number(temperatureSlider.value);
-
+function updateWeather(temperature) {
   document.getElementById("temperature-value").textContent =
     temperature + "°C";
 
@@ -22,8 +35,17 @@ function updateWeather() {
     getRecommendation(temperature);
 }
 
-// Event listeners
-temperatureSlider.addEventListener("input", updateWeather);
+// Retrieve and display weather on application startup
+async function loadWeather() {
+  try {
+    const temperature = await fetchCurrentTemperature();
+    updateWeather(temperature);
+  } catch (error) {
+    document.getElementById("clothing-recommendation").textContent =
+      "Unable to load weather data.";
+    console.error(error);
+  }
+}
 
 // Initialise the application
-updateWeather();
+loadWeather();
