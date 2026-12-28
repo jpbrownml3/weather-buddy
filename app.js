@@ -71,6 +71,12 @@ const settingsToggle =
 const settingsPanel =
   document.getElementById("settings-panel");
 
+const dashboardView =
+  document.getElementById("dashboard-view");
+
+const settingsBack =
+  document.getElementById("settings-back");
+
 // ---- API requests ----
 
 // Search for locations within the UK
@@ -260,14 +266,26 @@ function setLocationPanelOpen(isOpen) {
   );
 }
 
-// Control visibility of the settings panel
+// Switch between the dashboard and settings views
 function setSettingsPanelOpen(isOpen) {
+  dashboardView.hidden = isOpen;
   settingsPanel.hidden = !isOpen;
 
   settingsToggle.setAttribute(
     "aria-expanded",
     String(isOpen)
   );
+
+  document.body.classList.toggle(
+    "settings-view-active",
+    isOpen
+  );
+
+  if (isOpen) {
+    settingsBack.focus();
+  } else {
+    settingsToggle.focus();
+  }
 }
 
 // ---- Weather loading ----
@@ -431,14 +449,21 @@ locationSelect.addEventListener("change", loadWeather);
 locationSearchForm.addEventListener("submit", searchLocations);
 forecastSlider.addEventListener("input", showSelectedForecast);
 sensitivitySlider.addEventListener("input", handleSensitivityChange);
+
 locationToggle.addEventListener("click", () => {
-  setSettingsPanelOpen(false);
   setLocationPanelOpen(locationPanel.hidden);
 });
+
 settingsToggle.addEventListener("click", () => {
   setLocationPanelOpen(false);
-  setSettingsPanelOpen(settingsPanel.hidden);
+  setSettingsPanelOpen(true);
 });
+
+settingsBack.addEventListener("click", () => {
+  setSettingsPanelOpen(false);
+});
+
+
 
 // ---- Initialisation ----
 

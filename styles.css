@@ -157,6 +157,21 @@ input[type="range"] {
   accent-color: #a7d9ff;
 }
 
+/* ---- Settings view ---- */
+
+body.settings-view-active {
+  background: #14243b;
+}
+
+#settings-back {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font: inherit;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
 /* ---- Data attribution ---- */
 
 .data-attribution {
