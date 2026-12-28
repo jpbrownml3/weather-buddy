@@ -1,4 +1,5 @@
-// Location configuration
+// ---- Configuration ----
+
 let locations = {
   edinburgh: { latitude: 55.95, longitude: -3.19 },
   glasgow: { latitude: 55.86, longitude: -4.25 },
@@ -6,7 +7,12 @@ let locations = {
   manchester: { latitude: 53.48, longitude: -2.24 }
 };
 
-// Element references
+// ---- Application state ----
+
+let weatherTimeline = [];
+
+// ---- Element references ----
+
 const locationSelect =
   document.getElementById("location-select");
 
@@ -21,6 +27,14 @@ const locationSearchStatus =
 
 const locationSearchButton =
   locationSearchForm.querySelector("button");
+
+const forecastSlider =
+  document.getElementById("forecast-slider");
+
+const forecastTime =
+  document.getElementById("forecast-time");
+
+// ---- API requests ----
 
 // Search for locations within the UK
 async function fetchLocations(searchTerm) {
@@ -45,12 +59,23 @@ async function fetchLocations(searchTerm) {
   return data.results ?? [];
 }
 
-// Retrieve current weather data from Open-Meteo
-async function fetchCurrentWeather(location) {
-  const url = "https://api.open-meteo.com/v1/forecast" +
-    `?latitude=${location.latitude}&longitude=${location.longitude}` +
-    "&current=temperature_2m,apparent_temperature," +
+// Retrieve current and hourly weather data from Open-Meteo
+async function fetchWeather(location) {
+  const variables = "temperature_2m,apparent_temperature," +
     "wind_speed_10m,weather_code";
+
+  const params = new URLSearchParams({
+    latitude: location.latitude,
+    longitude: location.longitude,
+    current: variables,
+    hourly: variables,
+    forecast_hours: "25",
+    timezone: "auto"
+  });
+
+  const url =
+    "https://api.open-meteo.com/v1/forecast?" +
+    params.toString();
 
   const response = await fetch(url);
 
@@ -60,15 +85,31 @@ async function fetchCurrentWeather(location) {
 
   const data = await response.json();
 
-  return {
+  // Extract current weather
+  const current = {
+    time: data.current.time,
     temperature: data.current.temperature_2m,
     feelsLike: data.current.apparent_temperature,
     windSpeedKmh: data.current.wind_speed_10m,
     weatherCode: data.current.weather_code
   };
+
+  // Transform hourly arrays into individual weather objects
+  const hourly = data.hourly.time.map((time, index) => ({
+    time: time,
+    temperature: data.hourly.temperature_2m[index],
+    feelsLike: data.hourly.apparent_temperature[index],
+    windSpeedKmh: data.hourly.wind_speed_10m[index],
+    weatherCode: data.hourly.weather_code[index]
+  }));
+
+  return { current, hourly };
 }
 
-// Business logic
+
+// ---- Business logic ----
+
+// Determine clothing recommendations based on temperature
 function getRecommendation(temperature) {
   if (temperature < 10) {
     return "Wear a warm jacket.";
@@ -114,11 +155,14 @@ function getWeatherDescription(weatherCode) {
   return descriptions[weatherCode] ?? "Unknown conditions";
 }
 
+
+// ---- User interface functions ----
+
 // Update the user interface
 function updateWeather(weather) {
   document.getElementById("temperature-value").textContent =
     weather.temperature + "°C";
-    
+
   document.getElementById("weather-condition").textContent =
     getWeatherDescription(weather.weatherCode);
 
@@ -134,6 +178,10 @@ function updateWeather(weather) {
 
 // Clear weather readings and display the application status
 function showWeatherStatus(message) {
+  weatherTimeline = [];
+  forecastSlider.disabled = true;
+  forecastSlider.value = "0";
+  forecastTime.textContent = "Now";
   document.getElementById("temperature-value").textContent = "--°C";
   document.getElementById("weather-condition").textContent = "--";
   document.getElementById("feels-like-value").textContent = "--°C";
@@ -149,6 +197,9 @@ function setLocationControlsDisabled(disabled) {
   locationSearchButton.disabled = disabled;
 }
 
+
+// ---- Weather loading ----
+
 // Retrieve and display weather for the selected location
 async function loadWeather() {
   setLocationControlsDisabled(true);
@@ -156,8 +207,20 @@ async function loadWeather() {
 
   try {
     const location = locations[locationSelect.value];
-    const weather = await fetchCurrentWeather(location);
-    updateWeather(weather);
+    const weatherData = await fetchWeather(location);
+
+    // Combine current weather with future hourly forecasts
+    weatherTimeline = [
+      weatherData.current,
+      ...weatherData.hourly.slice(1)
+    ];
+    
+    forecastSlider.max = weatherTimeline.length - 1;
+    forecastSlider.value = "0";
+    forecastSlider.disabled = false;
+    
+    updateWeather(weatherTimeline[0]);
+  
   } catch (error) {
     showWeatherStatus("Unable to load weather data.");
     console.error(error);
@@ -165,6 +228,9 @@ async function loadWeather() {
     setLocationControlsDisabled(false);
   }
 }
+
+
+// ---- Location search ----
 
 // Populate the dropdown with matching locations
 function populateLocations(results) {
@@ -207,10 +273,10 @@ async function searchLocations(event) {
   const searchTerm = locationSearchInput.value.trim();
 
   if (searchTerm.length < 2) {
-  locationSearchStatus.textContent =
-    "Enter at least two characters.";
-  return;
-}
+    locationSearchStatus.textContent =
+      "Enter at least two characters.";
+    return;
+  }
 
   locationSearchStatus.textContent = "Searching...";
   setLocationControlsDisabled(true);
@@ -222,7 +288,7 @@ async function searchLocations(event) {
       locationSearchStatus.textContent = "No matching locations.";
       return;
     }
-    
+
     populateLocations(results);
 
     locationSearchStatus.textContent =
@@ -235,9 +301,41 @@ async function searchLocations(event) {
   }
 }
 
-// Event listeners
+// ---- Forecast selection ----
+
+// Display weather for the selected forecast time
+function showSelectedForecast() {
+  const index = Number(forecastSlider.value);
+  const weather = weatherTimeline[index];
+
+  if (!weather) {
+    return;
+  }
+
+  updateWeather(weather);
+
+  if (index === 0) {
+    forecastTime.textContent = "Now";
+  } else {
+    const time = weather.time.slice(11, 16);
+    const forecastDate = weather.time.slice(0, 10);
+    const currentDate = weatherTimeline[0].time.slice(0, 10);
+
+    if (forecastDate !== currentDate) {
+      forecastTime.textContent = "Tomorrow " + time;
+    } else {
+      forecastTime.textContent = time;
+    }
+  }
+}
+
+// ---- Event listeners ----
+
 locationSelect.addEventListener("change", loadWeather);
 locationSearchForm.addEventListener("submit", searchLocations);
+forecastSlider.addEventListener("input", showSelectedForecast);
 
-// Initialise the application
+
+// ---- Initialisation ----
+
 loadWeather();
