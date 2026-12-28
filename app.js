@@ -34,6 +34,12 @@ const forecastSlider =
 const forecastTime =
   document.getElementById("forecast-time");
 
+const sensitivitySlider =
+  document.getElementById("sensitivity-slider");
+
+const sensitivityLabel =
+  document.getElementById("sensitivity-label");
+
 // ---- API requests ----
 
 // Search for locations within the UK
@@ -109,9 +115,12 @@ async function fetchWeather(location) {
 
 // ---- Business logic ----
 
-// Determine clothing recommendations based on temperature
-function getRecommendation(temperature) {
-  if (temperature < 10) {
+// Determine clothing recommendations based on personal sensitivity
+function getRecommendation(temperature, sensitivity) {
+  // Apply a personal adjustment without changing the actual weather
+  const adjustedTemperature = temperature + sensitivity * 2;
+
+  if (adjustedTemperature < 10) {
     return "Wear a warm jacket.";
   } else {
     return "Wear a light jumper.";
@@ -172,8 +181,10 @@ function updateWeather(weather) {
   document.getElementById("wind-speed-value").textContent =
     weather.windSpeedKmh + " km/h";
 
+  const sensitivity = Number(sensitivitySlider.value);
+
   document.getElementById("clothing-recommendation").textContent =
-    getRecommendation(weather.feelsLike);
+    getRecommendation(weather.feelsLike, sensitivity);
 }
 
 // Clear weather readings and display the application status
@@ -329,11 +340,31 @@ function showSelectedForecast() {
   }
 }
 
+// ---- Temperature sensitivity ----
+
+// Update preferences and recalculate clothing recommendations
+function handleSensitivityChange() {
+  const sensitivity = Number(sensitivitySlider.value);
+
+  const labels = [
+    "Feel much colder",
+    "Feel slightly colder",
+    "Average",
+    "Feel slightly warmer",
+    "Feel much warmer"
+  ];
+
+  sensitivityLabel.textContent = labels[sensitivity + 2];
+
+  showSelectedForecast();
+}
+
 // ---- Event listeners ----
 
 locationSelect.addEventListener("change", loadWeather);
 locationSearchForm.addEventListener("submit", searchLocations);
 forecastSlider.addEventListener("input", showSelectedForecast);
+sensitivitySlider.addEventListener("input", handleSensitivityChange);
 
 
 // ---- Initialisation ----

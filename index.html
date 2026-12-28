@@ -54,6 +54,20 @@
       <section class="weather-card">
         <h2>What to wear</h2>
         <p id="clothing-recommendation">--</p>
+      
+        <label for="sensitivity-slider">
+          Temperature sensitivity:
+          <span id="sensitivity-label">Average</span>
+        </label>
+      
+        <input 
+          type="range"
+          id="sensitivity-slider"
+          min="-2"
+          max="2"
+          step="1"
+          value="0"
+        >
       </section>
 
       <footer class="data-attribution">
