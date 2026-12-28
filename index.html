@@ -23,8 +23,8 @@
           >
           <button type="submit">Search</button>
         </form>
-
-<p id="location-search-status" role="status"></p>
+        
+        <p id="location-search-status" role="status"></p>
         <label for="location-select">Location</label>
         
         <select id="location-select">
@@ -37,6 +37,18 @@
         <p id="weather-condition">--</p>
         <p>Feels like: <span id="feels-like-value">--°C</span></p>
         <p>Wind: <span id="wind-speed-value">-- km/h</span></p>
+        <label for="forecast-slider">
+          Forecast time: <span id="forecast-time">Now</span>
+        </label>
+        <input
+          type="range"
+          id="forecast-slider"
+          min="0"
+          max="24"
+          step="1"
+          value="0"
+          disabled
+        >
       </section>
       
       <section class="weather-card">
