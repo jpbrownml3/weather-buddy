@@ -68,7 +68,33 @@ body {
   font-weight: 600;
 }
 
+/* ---- Application header ---- */
 
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.app-header button {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+#settings-toggle {
+  font-size: 1rem;
+  background-color: var(--panel-background);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
 
 /* ---- Location controls ---- */
 

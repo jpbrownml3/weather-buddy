@@ -10,16 +10,32 @@
   </head>
   <body>
     <main class="weather-app">
-      <h1>Weather Buddy</h1>
-      
-      <section class="weather-card location-panel">
+    
+      <header class="app-header">
+        <button type="button" id="location-toggle" aria-expanded="false" aria-controls="location-panel">
+          <span id="active-location">Edinburgh</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+    
+        <button type="button"
+          id="settings-toggle"
+          aria-expanded="false"
+          aria-controls="settings-panel"
+        >
+          ☰ Menu
+        </button>
+
+      </header>
+    
+      <section class="weather-card location-panel" id="location-panel" hidden>
         <form id="location-search-form">
           <label for="location-search">Search UK locations</label>
           <input
             type="search"
             id="location-search"
             minlength="2"
-            required>
+            required
+          >
           <button type="submit">Search</button>
         </form>
         <p id="location-search-status" role="status"></p>
@@ -31,12 +47,30 @@
           <option value="manchester">Manchester</option>
         </select>
       </section>
+          
+      <section class="weather-card settings-panel" id="settings-panel" hidden>
+        <h2>Settings</h2>
+
+        <label for="sensitivity-slider">
+          Temperature sensitivity:
+          <span id="sensitivity-label">Average</span>
+        </label>
+      
+        <input 
+          type="range"
+          id="sensitivity-slider"
+          min="-2"
+          max="2"
+          step="1"
+          value="0"
+        >
+      </section>
         
-        <section class="weather-card weather-summary">
-          <p class="temperature" id="temperature-value">--°C</p>
-          <p id="weather-condition">--</p>
-          <p>Feels like: <span id="feels-like-value">--°C</span></p>
-        </section>
+      <section class="weather-card weather-summary">
+        <p class="temperature" id="temperature-value">--°C</p>
+        <p id="weather-condition">--</p>
+        <p>Feels like: <span id="feels-like-value">--°C</span></p>
+      </section>
 
 
         <section class="weather-metrics" aria-label="Weather metrics">
@@ -75,20 +109,6 @@
       <section class="weather-card outfit-panel">
         <h2>What to wear</h2>
         <p id="clothing-recommendation">--</p>
-      
-        <label for="sensitivity-slider">
-          Temperature sensitivity:
-          <span id="sensitivity-label">Average</span>
-        </label>
-      
-        <input 
-          type="range"
-          id="sensitivity-slider"
-          min="-2"
-          max="2"
-          step="1"
-          value="0"
-        >
       </section>
 
       <footer class="data-attribution">

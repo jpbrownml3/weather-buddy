@@ -1,10 +1,26 @@
 // ---- Configuration ----
 
 let locations = {
-  edinburgh: { latitude: 55.95, longitude: -3.19 },
-  glasgow: { latitude: 55.86, longitude: -4.25 },
-  london: { latitude: 51.51, longitude: -0.13 },
-  manchester: { latitude: 53.48, longitude: -2.24 }
+  edinburgh: {
+    name: "Edinburgh",
+    latitude: 55.95,
+    longitude: -3.19
+  },
+  glasgow: {
+    name: "Glasgow",
+    latitude: 55.86,
+    longitude: -4.25
+  },
+  london: {
+    name: "London",
+    latitude: 51.51,
+    longitude: -0.13
+  },
+  manchester: {
+    name: "Manchester",
+    latitude: 53.48,
+    longitude: -2.24
+  }
 };
 
 // ---- Application state ----
@@ -39,6 +55,21 @@ const sensitivitySlider =
 
 const sensitivityLabel =
   document.getElementById("sensitivity-label");
+
+const locationToggle =
+  document.getElementById("location-toggle");
+
+const locationPanel =
+  document.getElementById("location-panel");
+
+const activeLocation =
+  document.getElementById("active-location");
+
+const settingsToggle =
+  document.getElementById("settings-toggle");
+
+const settingsPanel =
+  document.getElementById("settings-panel");
 
 // ---- API requests ----
 
@@ -169,7 +200,6 @@ function getWeatherDescription(weatherCode) {
   return descriptions[weatherCode] ?? "Unknown conditions";
 }
 
-
 // ---- User interface functions ----
 
 // Update the user interface
@@ -220,6 +250,25 @@ function setLocationControlsDisabled(disabled) {
   locationSearchButton.disabled = disabled;
 }
 
+// Control visibility of the location search panel
+function setLocationPanelOpen(isOpen) {
+  locationPanel.hidden = !isOpen;
+
+  locationToggle.setAttribute(
+    "aria-expanded",
+    String(isOpen)
+  );
+}
+
+// Control visibility of the settings panel
+function setSettingsPanelOpen(isOpen) {
+  settingsPanel.hidden = !isOpen;
+
+  settingsToggle.setAttribute(
+    "aria-expanded",
+    String(isOpen)
+  );
+}
 
 // ---- Weather loading ----
 
@@ -230,6 +279,9 @@ async function loadWeather() {
 
   try {
     const location = locations[locationSelect.value];
+
+    activeLocation.textContent = location.name;
+
     const weatherData = await fetchWeather(location);
 
     // Combine current weather with future hourly forecasts
@@ -243,6 +295,7 @@ async function loadWeather() {
     forecastSlider.disabled = false;
     
     updateWeather(weatherTimeline[0]);
+    setLocationPanelOpen(false);
   
   } catch (error) {
     showWeatherStatus("Unable to load weather data.");
@@ -271,6 +324,7 @@ function populateLocations(results) {
     const locationId = String(result.id);
 
     locations[locationId] = {
+      name: result.name,
       latitude: result.latitude,
       longitude: result.longitude
     };
@@ -377,7 +431,14 @@ locationSelect.addEventListener("change", loadWeather);
 locationSearchForm.addEventListener("submit", searchLocations);
 forecastSlider.addEventListener("input", showSelectedForecast);
 sensitivitySlider.addEventListener("input", handleSensitivityChange);
-
+locationToggle.addEventListener("click", () => {
+  setSettingsPanelOpen(false);
+  setLocationPanelOpen(locationPanel.hidden);
+});
+settingsToggle.addEventListener("click", () => {
+  setLocationPanelOpen(false);
+  setSettingsPanelOpen(settingsPanel.hidden);
+});
 
 // ---- Initialisation ----
 
