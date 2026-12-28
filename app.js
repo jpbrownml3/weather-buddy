@@ -68,15 +68,16 @@ async function fetchLocations(searchTerm) {
 // Retrieve current and hourly weather data from Open-Meteo
 async function fetchWeather(location) {
   const variables = "temperature_2m,apparent_temperature," +
-    "wind_speed_10m,weather_code";
+    "wind_speed_10m,weather_code,relative_humidity_2m";
 
   const params = new URLSearchParams({
     latitude: location.latitude,
     longitude: location.longitude,
     current: variables,
-    hourly: variables,
+    hourly: variables + ",precipitation_probability",
     forecast_hours: "25",
-    timezone: "auto"
+    timezone: "auto",
+    wind_speed_unit: "mph"
   });
 
   const url =
@@ -96,8 +97,10 @@ async function fetchWeather(location) {
     time: data.current.time,
     temperature: data.current.temperature_2m,
     feelsLike: data.current.apparent_temperature,
-    windSpeedKmh: data.current.wind_speed_10m,
-    weatherCode: data.current.weather_code
+    windSpeedMph: data.current.wind_speed_10m,
+    weatherCode: data.current.weather_code,
+    humidity: data.current.relative_humidity_2m,
+    precipitationChance: data.hourly.precipitation_probability[1]
   };
 
   // Transform hourly arrays into individual weather objects
@@ -105,8 +108,10 @@ async function fetchWeather(location) {
     time: time,
     temperature: data.hourly.temperature_2m[index],
     feelsLike: data.hourly.apparent_temperature[index],
-    windSpeedKmh: data.hourly.wind_speed_10m[index],
-    weatherCode: data.hourly.weather_code[index]
+    windSpeedMph: data.hourly.wind_speed_10m[index],
+    weatherCode: data.hourly.weather_code[index],
+    humidity: data.hourly.relative_humidity_2m[index],
+    precipitationChance: data.hourly.precipitation_probability[index]
   }));
 
   return { current, hourly };
@@ -179,7 +184,13 @@ function updateWeather(weather) {
     weather.feelsLike + "°C";
 
   document.getElementById("wind-speed-value").textContent =
-    weather.windSpeedKmh + " km/h";
+    (weather.windSpeedMph ?? "--") + " mph";
+
+  document.getElementById("humidity-value").textContent =
+    (weather.humidity ?? "--") + "%";
+
+  document.getElementById("precipitation-chance-value").textContent =
+    (weather.precipitationChance ?? "--") + "%";
 
   const sensitivity = Number(sensitivitySlider.value);
 
@@ -196,9 +207,10 @@ function showWeatherStatus(message) {
   document.getElementById("temperature-value").textContent = "--°C";
   document.getElementById("weather-condition").textContent = "--";
   document.getElementById("feels-like-value").textContent = "--°C";
-  document.getElementById("wind-speed-value").textContent = "-- km/h";
-  document.getElementById("clothing-recommendation").textContent =
-    message;
+  document.getElementById("wind-speed-value").textContent = "-- mph";
+  document.getElementById("humidity-value").textContent = "--%";
+  document.getElementById("precipitation-chance-value").textContent = "--%";
+  document.getElementById("clothing-recommendation").textContent = message;
 }
 
 // Prevent interactions while location requests are running

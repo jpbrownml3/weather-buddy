@@ -1,9 +1,30 @@
+/* ---- Theme variables ---- */
+
+:root {
+  --text-primary: #f4f7ff;
+  --text-secondary: #c8d8fb;
+  --panel-background: rgba(255, 255, 255, 0.12);
+  --panel-border: rgba(255, 255, 255, 0.28);
+}
+
+
+/* ---- Base styles ---- */
+
 body {
   margin: 0;
-  background-color: #edf3f8;
-  color: #243b53;
+  min-height: 100vh;
+  background: linear-gradient(
+    160deg,
+    #071236,
+    #12376e,
+    #174ca2
+  );
+  color: var(--text-primary);
   font-family: Arial, sans-serif;
 }
+
+
+/* ---- Application layout ---- */
 
 .weather-app {
   max-width: 420px;
@@ -11,23 +32,45 @@ body {
   padding: 24px;
 }
 
+
+/* ---- Shared card styling ---- */
+
 .weather-card {
-  background-color: white;
+  background-color: var(--panel-background);
+  border: 1px solid var(--panel-border);
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 16px;
 }
 
-.temperature {
-  font-size: 48px;
-  font-weight: bold;
+
+/* ---- Weather display ---- */
+
+.weather-summary {
+  background-color: transparent;
+  border: 0;
+  padding: 8px 4px 12px;
 }
 
-.data-attribution {
-  font-size: 0.8rem;
-  color: #486581;
-  text-align: center;
+.weather-summary p {
+  margin: 4px 0;
 }
+
+.weather-summary .temperature {
+  font-size: clamp(3.5rem, 14vw, 4.5rem);
+  font-weight: bold;
+  line-height: 1;
+  margin: 0 0 8px;
+}
+
+#weather-condition {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+
+
+/* ---- Location controls ---- */
 
 #location-search,
 #location-select {
@@ -35,4 +78,67 @@ body {
   width: 100%;
   font: inherit;
   padding: 8px;
+}
+
+/* ---- Weather metrics ---- */
+
+.weather-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.weather-metric {
+  background-color: var(--panel-background);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.weather-metric span {
+  display: block;
+}
+
+/* ---- Forecast panel ---- */
+
+.forecast-panel {
+  padding: 14px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: bold;
+}
+
+.forecast-time {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* ---- Range controls ---- */
+
+input[type="range"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: #a7d9ff;
+}
+
+/* ---- Data attribution ---- */
+
+.data-attribution {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.data-attribution a {
+  color: var(--text-secondary);
 }
