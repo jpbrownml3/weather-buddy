@@ -105,7 +105,8 @@ async function fetchLocations(searchTerm) {
 // Retrieve current and hourly weather data from Open-Meteo
 async function fetchWeather(location) {
   const variables = "temperature_2m,apparent_temperature," +
-    "wind_speed_10m,weather_code,relative_humidity_2m";
+  "wind_speed_10m,weather_code,relative_humidity_2m," +
+  "is_day";
 
   const params = new URLSearchParams({
     latitude: location.latitude,
@@ -137,6 +138,7 @@ async function fetchWeather(location) {
     windSpeedMph: data.current.wind_speed_10m,
     weatherCode: data.current.weather_code,
     humidity: data.current.relative_humidity_2m,
+    isDay: data.current.is_day === 1,
     precipitationChance: data.hourly.precipitation_probability[1]
   };
 
@@ -148,6 +150,7 @@ async function fetchWeather(location) {
     windSpeedMph: data.hourly.wind_speed_10m[index],
     weatherCode: data.hourly.weather_code[index],
     humidity: data.hourly.relative_humidity_2m[index],
+    isDay: data.hourly.is_day[index] === 1,
     precipitationChance: data.hourly.precipitation_probability[index]
   }));
 
@@ -206,10 +209,49 @@ function getWeatherDescription(weatherCode) {
   return descriptions[weatherCode] ?? "Unknown conditions";
 }
 
+// Group weather codes into visual weather categories
+function getWeatherCategory(weatherCode) {
+  if ([0, 1].includes(weatherCode)) {
+    return "clear";
+  }
+
+  if ([2, 3, 45, 48].includes(weatherCode)) {
+    return "cloudy";
+  }
+
+  if ([
+    51, 53, 55, 56, 57,
+    61, 63, 65, 66, 67,
+    80, 81, 82, 95, 96, 99
+  ].includes(weatherCode)) {
+    return "rainy";
+  }
+
+  if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) {
+    return "snowy";
+  }
+
+  return "unknown";
+}
+
 // ---- User interface functions ----
+
+// Apply a background theme based on weather and daylight
+function updateWeatherBackground(weather) {
+  if (weather.isDay) {
+    document.body.dataset.weatherTheme = "day";
+  } else {
+    document.body.dataset.weatherTheme = "night";
+  }
+
+  document.body.dataset.weatherCondition =
+    getWeatherCategory(weather.weatherCode);
+}
 
 // Update the user interface
 function updateWeather(weather) {
+  updateWeatherBackground(weather);
+  
   document.getElementById("temperature-value").textContent =
     weather.temperature + "°C";
 
@@ -236,6 +278,8 @@ function updateWeather(weather) {
 
 // Clear weather readings and display the application status
 function showWeatherStatus(message) {
+  delete document.body.dataset.weatherTheme;
+  delete document.body.dataset.weatherCondition;
   weatherTimeline = [];
   forecastSlider.disabled = true;
   forecastSlider.value = "0";

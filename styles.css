@@ -13,16 +13,111 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(
+  --weather-background: linear-gradient(
     160deg,
-    #071236,
-    #12376e,
-    #174ca2
-  );
+  #071236,
+  #12376e,
+  #174ca2
+);
+
+  --weather-image: none;
+  --weather-overlay: none;
+
+  background-color: #071236;
+  background-image:
+    var(--weather-overlay),
+    var(--weather-image),
+    var(--weather-background);
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: Arial, sans-serif;
 }
 
+/* ---- Weather backgrounds ---- */
+
+body[data-weather-theme="day"] {
+  --weather-background: linear-gradient(
+    160deg, #20568e, #3979ab
+  );
+
+  --weather-image: url("assets/backgrounds/day.png");
+
+  --weather-overlay: linear-gradient(
+    rgba(7, 18, 54, 0.45),
+    rgba(7, 18, 54, 0.65)
+  );
+
+}
+
+body[data-weather-theme="night"] {
+  --weather-background: linear-gradient(
+    160deg, #071236, #142653
+  );
+
+  --weather-image: url("assets/backgrounds/night.png");
+
+  --weather-overlay: linear-gradient(
+    rgba(7, 18, 54, 0.15),
+    rgba(7, 18, 54, 0.55)
+  );
+}
+
+/* Cloudy */
+
+body[data-weather-theme="day"][data-weather-condition="cloudy"] {
+  --weather-background: linear-gradient(
+    160deg, #455c73, #64788d
+  );
+
+  --weather-image: url("assets/backgrounds/cloudy-day.png");
+}
+
+body[data-weather-theme="night"][data-weather-condition="cloudy"] {
+  --weather-background: linear-gradient(
+    160deg, #151e30, #34445c
+  );
+
+  --weather-image: url("assets/backgrounds/cloudy-night.png");
+}
+
+/* Rainy */
+
+body[data-weather-theme="day"][data-weather-condition="rainy"] {
+  --weather-background: linear-gradient(
+    160deg, #263d52, #4a6075
+  );
+
+  --weather-image: url("assets/backgrounds/rainy-day.png");
+}
+
+body[data-weather-theme="night"][data-weather-condition="rainy"] {
+  --weather-background: linear-gradient(
+    160deg, #101827, #26354b
+  );
+
+  --weather-image: url("assets/backgrounds/rainy-night.png");
+}
+
+/* Snowy */
+
+body[data-weather-theme="day"][data-weather-condition="snowy"] {
+  --weather-background: linear-gradient(
+    160deg, #405d80, #66819c
+  );
+
+  --weather-image: url("assets/backgrounds/snowy-day.png");
+}
+
+body[data-weather-theme="night"][data-weather-condition="snowy"] {
+  --weather-background: linear-gradient(
+    160deg, #182944, #3d5472
+  );
+
+  --weather-image: url("assets/backgrounds/snowy-night.png");
+}
 
 /* ---- Application layout ---- */
 
