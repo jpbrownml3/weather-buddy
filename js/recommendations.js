@@ -1,7 +1,7 @@
 // ---- Clothing recommendations ----
 
 // Determine clothing recommendations based on personal sensitivity
-function getRecommendation(temperature, sensitivity) {
+export function getRecommendation(temperature, sensitivity) {
   // Apply a personal adjustment without changing the actual weather
   const adjustedTemperature = temperature + sensitivity * 2;
 
