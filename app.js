@@ -1,10 +1,26 @@
 // ---- Configuration ----
 
 let locations = {
-  edinburgh: { latitude: 55.95, longitude: -3.19 },
-  glasgow: { latitude: 55.86, longitude: -4.25 },
-  london: { latitude: 51.51, longitude: -0.13 },
-  manchester: { latitude: 53.48, longitude: -2.24 }
+  edinburgh: {
+    name: "Edinburgh",
+    latitude: 55.95,
+    longitude: -3.19
+  },
+  glasgow: {
+    name: "Glasgow",
+    latitude: 55.86,
+    longitude: -4.25
+  },
+  london: {
+    name: "London",
+    latitude: 51.51,
+    longitude: -0.13
+  },
+  manchester: {
+    name: "Manchester",
+    latitude: 53.48,
+    longitude: -2.24
+  }
 };
 
 // ---- Application state ----
@@ -40,6 +56,27 @@ const sensitivitySlider =
 const sensitivityLabel =
   document.getElementById("sensitivity-label");
 
+const locationToggle =
+  document.getElementById("location-toggle");
+
+const locationPanel =
+  document.getElementById("location-panel");
+
+const activeLocation =
+  document.getElementById("active-location");
+
+const settingsToggle =
+  document.getElementById("settings-toggle");
+
+const settingsPanel =
+  document.getElementById("settings-panel");
+
+const dashboardView =
+  document.getElementById("dashboard-view");
+
+const settingsBack =
+  document.getElementById("settings-back");
+
 // ---- API requests ----
 
 // Search for locations within the UK
@@ -68,15 +105,17 @@ async function fetchLocations(searchTerm) {
 // Retrieve current and hourly weather data from Open-Meteo
 async function fetchWeather(location) {
   const variables = "temperature_2m,apparent_temperature," +
-    "wind_speed_10m,weather_code";
+  "wind_speed_10m,weather_code,relative_humidity_2m," +
+  "is_day";
 
   const params = new URLSearchParams({
     latitude: location.latitude,
     longitude: location.longitude,
     current: variables,
-    hourly: variables,
+    hourly: variables + ",precipitation_probability",
     forecast_hours: "25",
-    timezone: "auto"
+    timezone: "auto",
+    wind_speed_unit: "mph"
   });
 
   const url =
@@ -96,8 +135,11 @@ async function fetchWeather(location) {
     time: data.current.time,
     temperature: data.current.temperature_2m,
     feelsLike: data.current.apparent_temperature,
-    windSpeedKmh: data.current.wind_speed_10m,
-    weatherCode: data.current.weather_code
+    windSpeedMph: data.current.wind_speed_10m,
+    weatherCode: data.current.weather_code,
+    humidity: data.current.relative_humidity_2m,
+    isDay: data.current.is_day === 1,
+    precipitationChance: data.hourly.precipitation_probability[1]
   };
 
   // Transform hourly arrays into individual weather objects
@@ -105,8 +147,11 @@ async function fetchWeather(location) {
     time: time,
     temperature: data.hourly.temperature_2m[index],
     feelsLike: data.hourly.apparent_temperature[index],
-    windSpeedKmh: data.hourly.wind_speed_10m[index],
-    weatherCode: data.hourly.weather_code[index]
+    windSpeedMph: data.hourly.wind_speed_10m[index],
+    weatherCode: data.hourly.weather_code[index],
+    humidity: data.hourly.relative_humidity_2m[index],
+    isDay: data.hourly.is_day[index] === 1,
+    precipitationChance: data.hourly.precipitation_probability[index]
   }));
 
   return { current, hourly };
@@ -164,11 +209,49 @@ function getWeatherDescription(weatherCode) {
   return descriptions[weatherCode] ?? "Unknown conditions";
 }
 
+// Group weather codes into visual weather categories
+function getWeatherCategory(weatherCode) {
+  if ([0, 1].includes(weatherCode)) {
+    return "clear";
+  }
+
+  if ([2, 3, 45, 48].includes(weatherCode)) {
+    return "cloudy";
+  }
+
+  if ([
+    51, 53, 55, 56, 57,
+    61, 63, 65, 66, 67,
+    80, 81, 82, 95, 96, 99
+  ].includes(weatherCode)) {
+    return "rainy";
+  }
+
+  if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) {
+    return "snowy";
+  }
+
+  return "unknown";
+}
 
 // ---- User interface functions ----
 
+// Apply a background theme based on weather and daylight
+function updateWeatherBackground(weather) {
+  if (weather.isDay) {
+    document.body.dataset.weatherTheme = "day";
+  } else {
+    document.body.dataset.weatherTheme = "night";
+  }
+
+  document.body.dataset.weatherCondition =
+    getWeatherCategory(weather.weatherCode);
+}
+
 // Update the user interface
 function updateWeather(weather) {
+  updateWeatherBackground(weather);
+  
   document.getElementById("temperature-value").textContent =
     weather.temperature + "°C";
 
@@ -179,7 +262,13 @@ function updateWeather(weather) {
     weather.feelsLike + "°C";
 
   document.getElementById("wind-speed-value").textContent =
-    weather.windSpeedKmh + " km/h";
+    (weather.windSpeedMph ?? "--") + " mph";
+
+  document.getElementById("humidity-value").textContent =
+    (weather.humidity ?? "--") + "%";
+
+  document.getElementById("precipitation-chance-value").textContent =
+    (weather.precipitationChance ?? "--") + "%";
 
   const sensitivity = Number(sensitivitySlider.value);
 
@@ -189,6 +278,8 @@ function updateWeather(weather) {
 
 // Clear weather readings and display the application status
 function showWeatherStatus(message) {
+  delete document.body.dataset.weatherTheme;
+  delete document.body.dataset.weatherCondition;
   weatherTimeline = [];
   forecastSlider.disabled = true;
   forecastSlider.value = "0";
@@ -196,9 +287,10 @@ function showWeatherStatus(message) {
   document.getElementById("temperature-value").textContent = "--°C";
   document.getElementById("weather-condition").textContent = "--";
   document.getElementById("feels-like-value").textContent = "--°C";
-  document.getElementById("wind-speed-value").textContent = "-- km/h";
-  document.getElementById("clothing-recommendation").textContent =
-    message;
+  document.getElementById("wind-speed-value").textContent = "-- mph";
+  document.getElementById("humidity-value").textContent = "--%";
+  document.getElementById("precipitation-chance-value").textContent = "--%";
+  document.getElementById("clothing-recommendation").textContent = message;
 }
 
 // Prevent interactions while location requests are running
@@ -208,6 +300,37 @@ function setLocationControlsDisabled(disabled) {
   locationSearchButton.disabled = disabled;
 }
 
+// Control visibility of the location search panel
+function setLocationPanelOpen(isOpen) {
+  locationPanel.hidden = !isOpen;
+
+  locationToggle.setAttribute(
+    "aria-expanded",
+    String(isOpen)
+  );
+}
+
+// Switch between the dashboard and settings views
+function setSettingsPanelOpen(isOpen) {
+  dashboardView.hidden = isOpen;
+  settingsPanel.hidden = !isOpen;
+
+  settingsToggle.setAttribute(
+    "aria-expanded",
+    String(isOpen)
+  );
+
+  document.body.classList.toggle(
+    "settings-view-active",
+    isOpen
+  );
+
+  if (isOpen) {
+    settingsBack.focus();
+  } else {
+    settingsToggle.focus();
+  }
+}
 
 // ---- Weather loading ----
 
@@ -218,6 +341,9 @@ async function loadWeather() {
 
   try {
     const location = locations[locationSelect.value];
+
+    activeLocation.textContent = location.name;
+
     const weatherData = await fetchWeather(location);
 
     // Combine current weather with future hourly forecasts
@@ -231,6 +357,7 @@ async function loadWeather() {
     forecastSlider.disabled = false;
     
     updateWeather(weatherTimeline[0]);
+    setLocationPanelOpen(false);
   
   } catch (error) {
     showWeatherStatus("Unable to load weather data.");
@@ -259,6 +386,7 @@ function populateLocations(results) {
     const locationId = String(result.id);
 
     locations[locationId] = {
+      name: result.name,
       latitude: result.latitude,
       longitude: result.longitude
     };
@@ -365,6 +493,20 @@ locationSelect.addEventListener("change", loadWeather);
 locationSearchForm.addEventListener("submit", searchLocations);
 forecastSlider.addEventListener("input", showSelectedForecast);
 sensitivitySlider.addEventListener("input", handleSensitivityChange);
+
+locationToggle.addEventListener("click", () => {
+  setLocationPanelOpen(locationPanel.hidden);
+});
+
+settingsToggle.addEventListener("click", () => {
+  setLocationPanelOpen(false);
+  setSettingsPanelOpen(true);
+});
+
+settingsBack.addEventListener("click", () => {
+  setSettingsPanelOpen(false);
+});
+
 
 
 // ---- Initialisation ----
