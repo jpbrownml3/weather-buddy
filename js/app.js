@@ -1,3 +1,10 @@
+// ---- Imports ----
+
+import { fetchLocations, fetchWeather } from "./api.js";
+import { getWeatherDescription, getWeatherCategory } from "./weather.js";
+import { getRecommendation } from "./recommendations.js";
+
+
 // ---- Configuration ----
 
 let locations = {
@@ -77,162 +84,6 @@ const dashboardView =
 const settingsBack =
   document.getElementById("settings-back");
 
-// ---- API requests ----
-
-// Search for locations within the UK
-async function fetchLocations(searchTerm) {
-  const params = new URLSearchParams({
-    name: searchTerm,
-    count: "10",
-    countryCode: "GB"
-  });
-
-  const url =
-    "https://geocoding-api.open-meteo.com/v1/search?" +
-    params.toString();
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Location search failed");
-  }
-
-  const data = await response.json();
-
-  return data.results ?? [];
-}
-
-// Retrieve current and hourly weather data from Open-Meteo
-async function fetchWeather(location) {
-  const variables = "temperature_2m,apparent_temperature," +
-  "wind_speed_10m,weather_code,relative_humidity_2m," +
-  "is_day";
-
-  const params = new URLSearchParams({
-    latitude: location.latitude,
-    longitude: location.longitude,
-    current: variables,
-    hourly: variables + ",precipitation_probability",
-    forecast_hours: "25",
-    timezone: "auto",
-    wind_speed_unit: "mph"
-  });
-
-  const url =
-    "https://api.open-meteo.com/v1/forecast?" +
-    params.toString();
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Weather request failed");
-  }
-
-  const data = await response.json();
-
-  // Extract current weather
-  const current = {
-    time: data.current.time,
-    temperature: data.current.temperature_2m,
-    feelsLike: data.current.apparent_temperature,
-    windSpeedMph: data.current.wind_speed_10m,
-    weatherCode: data.current.weather_code,
-    humidity: data.current.relative_humidity_2m,
-    isDay: data.current.is_day === 1,
-    precipitationChance: data.hourly.precipitation_probability[1]
-  };
-
-  // Transform hourly arrays into individual weather objects
-  const hourly = data.hourly.time.map((time, index) => ({
-    time: time,
-    temperature: data.hourly.temperature_2m[index],
-    feelsLike: data.hourly.apparent_temperature[index],
-    windSpeedMph: data.hourly.wind_speed_10m[index],
-    weatherCode: data.hourly.weather_code[index],
-    humidity: data.hourly.relative_humidity_2m[index],
-    isDay: data.hourly.is_day[index] === 1,
-    precipitationChance: data.hourly.precipitation_probability[index]
-  }));
-
-  return { current, hourly };
-}
-
-
-// ---- Business logic ----
-
-// Determine clothing recommendations based on personal sensitivity
-function getRecommendation(temperature, sensitivity) {
-  // Apply a personal adjustment without changing the actual weather
-  const adjustedTemperature = temperature + sensitivity * 2;
-
-  if (adjustedTemperature < 10) {
-    return "Wear a warm jacket.";
-  } else {
-    return "Wear a light jumper.";
-  }
-}
-
-// Translate WMO weather codes into readable descriptions
-function getWeatherDescription(weatherCode) {
-  const descriptions = {
-    0: "Clear sky",
-    1: "Mostly clear",
-    2: "Partly cloudy",
-    3: "Overcast",
-    45: "Foggy",
-    48: "Icy fog",
-    51: "Light drizzle",
-    53: "Drizzle",
-    55: "Heavy drizzle",
-    56: "Freezing drizzle",
-    57: "Freezing drizzle",
-    61: "Light rain",
-    63: "Rain",
-    65: "Heavy rain",
-    66: "Freezing rain",
-    67: "Freezing rain",
-    71: "Light snow",
-    73: "Snow",
-    75: "Heavy snow",
-    77: "Snow grains",
-    80: "Light showers",
-    81: "Rain showers",
-    82: "Intense rain showers",
-    85: "Light snow showers",
-    86: "Heavy snow showers",
-    95: "Thunderstorm",
-    96: "Thunderstorm with hail",
-    97: "Strong thunderstorm",
-    99: "Thunderstorm with heavy hail"
-  };
-
-  return descriptions[weatherCode] ?? "Unknown conditions";
-}
-
-// Group weather codes into visual weather categories
-function getWeatherCategory(weatherCode) {
-  if ([0, 1].includes(weatherCode)) {
-    return "clear";
-  }
-
-  if ([2, 3, 45, 48].includes(weatherCode)) {
-    return "cloudy";
-  }
-
-  if ([
-    51, 53, 55, 56, 57,
-    61, 63, 65, 66, 67,
-    80, 81, 82, 95, 96, 99
-  ].includes(weatherCode)) {
-    return "rainy";
-  }
-
-  if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) {
-    return "snowy";
-  }
-
-  return "unknown";
-}
 
 // ---- User interface functions ----
 
