@@ -1,0 +1,30 @@
+[
+  {
+    "below": 0,
+    "items": ["jumper", "heavyWinterCoat", "trousers", "boots", "hat", "gloves"]
+  },
+  {
+    "below": 5,
+    "items": ["jumper", "winterJacket", "trousers", "boots"]
+  },
+  {
+    "below": 10,
+    "items": ["jumper", "warmJacket", "trousers", "trainers"]
+  },
+  {
+    "below": 15,
+    "items": ["tShirt", "lightJacket", "trousers", "trainers"]
+  },
+  {
+    "below": 20,
+    "items": ["lightJumper", "trousers", "trainers"]
+  },
+  {
+    "below": 25,
+    "items": ["tShirt", "trousers", "trainers"]
+  },
+  {
+    "below": null,
+    "items": ["tShirt", "shorts", "trainers"]
+  }
+]

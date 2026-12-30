@@ -1,47 +1,27 @@
 // ---- Imports ----
-
 import { getWeatherCategory } from "./weather.js";
 
-// ---- Clothing catalogue ----
+import clothingLabels from "../config/clothing.json" with { type: "json" };
 
-const clothingLabels = {
-  heavyWinterCoat: "Heavy winter coat",
-  winterJacket: "Winter jacket",
-  warmJacket: "Warm jacket",
-  lightJacket: "Light jacket",
-  jumper: "Jumper",
-  lightJumper: "Light jumper",
-  tShirt: "T-shirt",
-  trousers: "Trousers",
-  shorts: "Shorts",
-  boots: "Boots",
-  trainers: "Trainers",
-  hat: "Hat",
-  gloves: "Gloves",
-  waterproofLayer: "Waterproof outer layer"
-};
+import temperatureRules from "../config/temperature-rules.json" with { type: "json" };
+
 
 // ---- Clothing recommendations ----
 
-// Determine clothing items based on personal sensitivity
-function getTemperatureOutfit(temperature, sensitivity) {
-  const adjustedTemperature = temperature + sensitivity * 2;
+// Adjust feels-like temperature for personal sensitivity
+export function getAdjustedTemperature(temperature, sensitivity) {
+  return temperature + sensitivity * 2;
+}
 
-  if (adjustedTemperature < 0) {
-    return ["jumper", "heavyWinterCoat", "trousers", "boots", "hat", "gloves"];
-  } else if (adjustedTemperature < 5) {
-    return ["jumper", "winterJacket", "trousers", "boots"];
-  } else if (adjustedTemperature < 10) {
-    return ["jumper", "warmJacket", "trousers", "trainers"];
-  } else if (adjustedTemperature < 15) {
-    return ["tShirt", "lightJacket", "trousers", "trainers"];
-  } else if (adjustedTemperature < 20) {
-    return ["lightJumper", "trousers", "trainers"];
-  } else if (adjustedTemperature < 25) {
-    return ["tShirt", "trousers", "trainers"];
-  } else {
-    return ["tShirt", "shorts", "trainers"];
-  }
+// Select an outfit using the configured temperature rules
+function getTemperatureOutfit(temperature, sensitivity) {
+  const adjustedTemperature = getAdjustedTemperature(temperature, sensitivity);
+
+  const matchingRule = temperatureRules.find(rule =>
+    rule.below === null || adjustedTemperature < rule.below
+  );
+
+  return [...matchingRule.items];
 }
 
 // Combine temperature and weather-based clothing rules
