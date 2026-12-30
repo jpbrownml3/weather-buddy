@@ -1,7 +1,10 @@
 // ---- Imports ----
 
 import { getWeatherDescription, getWeatherCategory } from "./weather.js";
-import { getRecommendation } from "./recommendations.js";
+import {
+  getRecommendation,
+  getClothingLabel
+} from "./recommendations.js";
 
 import {
   locationSelect,
@@ -56,8 +59,14 @@ function updateWeather(weather) {
 
   const sensitivity = Number(sensitivitySlider.value);
 
+  const clothingItems = getRecommendation(
+    weather.feelsLike,
+    sensitivity,
+    weather.weatherCode
+  );
+
   document.getElementById("clothing-recommendation").textContent =
-    getRecommendation(weather.feelsLike, sensitivity);
+    clothingItems.map(getClothingLabel).join(", ");
 }
 
 // Clear weather readings and display the application status
