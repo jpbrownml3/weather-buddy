@@ -1,5 +1,7 @@
 // ---- Imports ----
 
+import { getDeviceLocation } from "./geolocation.js";
+
 import {
   saveLocation,
   getSavedLocation
@@ -8,6 +10,7 @@ import {
 import { fetchLocations, fetchWeather } from "./api.js";
 
 import {
+  currentLocationButton,
   locationResults,
   locationSearchForm,
   locationSearchInput,
@@ -48,7 +51,7 @@ function showWeatherStatus(message) {
 }
 
 // Retrieve and display weather for the selected location
-async function loadWeather(location) {
+async function loadWeather(location, rememberLocation = true) {
 
   if (!location) {
     return;
@@ -73,7 +76,9 @@ async function loadWeather(location) {
     forecastSlider.disabled = false;
 
     updateWeather(weatherTimeline[0]);
-    saveLocation(location);
+    if (rememberLocation) {
+      saveLocation(location);
+    }
     setLocationPanelOpen(false);
 
   } catch (error) {
@@ -172,6 +177,37 @@ async function searchLocations(searchTerm, requestId) {
   }
 }
 
+// ---- Device location ----
+
+// Retrieve the user's device location and load its weather
+async function useCurrentLocation() {
+  // Invalidate any pending location searches
+  clearTimeout(locationSearchTimer);
+  locationSearchRequestId += 1;
+
+  locationResults.replaceChildren();
+  locationSearchInput.value = "";
+  locationSearchStatus.textContent = "Finding your location...";
+  setLocationControlsDisabled(true);
+
+  try {
+    const location = await getDeviceLocation();
+
+    locationSearchStatus.textContent = "";
+
+    await loadWeather(location, false);
+
+  } catch (error) {
+    locationSearchStatus.textContent =
+      "Unable to access your location. Please search instead.";
+
+    console.error(error);
+
+  } finally {
+    setLocationControlsDisabled(false);
+  }
+}
+
 // ---- Forecast selection ----
 
 // Display weather for the selected forecast time
@@ -220,6 +256,8 @@ function handleSensitivityChange() {
 }
 
 // ---- Event listeners ----
+
+currentLocationButton.addEventListener("click", useCurrentLocation);
 
 locationSearchInput.addEventListener("input", () => {
   queueLocationSearch();
