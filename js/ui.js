@@ -7,6 +7,7 @@ import {
 } from "./recommendations.js";
 
 import {
+  currentLocationButton,
   locationResults,
   locationSearchInput,
   forecastSlider,
@@ -87,6 +88,7 @@ function renderWeatherStatus(message) {
 // Prevent interactions while location requests are running
 function setLocationControlsDisabled(disabled) {
   locationSearchInput.disabled = disabled;
+  currentLocationButton.disabled = disabled;
 
   for (const button of locationResults.querySelectorAll("button")) {
     button.disabled = disabled;

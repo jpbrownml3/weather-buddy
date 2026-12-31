@@ -1,5 +1,8 @@
 // ---- Element references ----
 
+const currentLocationButton =
+  document.getElementById("current-location-button");
+
 const locationResults =
   document.getElementById("location-results");
 
@@ -48,6 +51,7 @@ const settingsBack =
   // ---- Exports ----
 
 export {
+  currentLocationButton,
   locationResults,
   locationSearchForm,
   locationSearchInput,

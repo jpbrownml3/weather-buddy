@@ -1,13 +1,18 @@
 // ---- Imports ----
 
+import { getDeviceLocation } from "./geolocation.js";
+
 import {
   saveLocation,
-  getSavedLocation
+  getSavedLocation,
+  saveSensitivity,
+  getSavedSensitivity
 } from "./preferences.js";
 
 import { fetchLocations, fetchWeather } from "./api.js";
 
 import {
+  currentLocationButton,
   locationResults,
   locationSearchForm,
   locationSearchInput,
@@ -48,7 +53,7 @@ function showWeatherStatus(message) {
 }
 
 // Retrieve and display weather for the selected location
-async function loadWeather(location) {
+async function loadWeather(location, rememberLocation = true) {
 
   if (!location) {
     return;
@@ -73,7 +78,9 @@ async function loadWeather(location) {
     forecastSlider.disabled = false;
 
     updateWeather(weatherTimeline[0]);
-    saveLocation(location);
+    if (rememberLocation) {
+      saveLocation(location);
+    }
     setLocationPanelOpen(false);
 
   } catch (error) {
@@ -172,6 +179,37 @@ async function searchLocations(searchTerm, requestId) {
   }
 }
 
+// ---- Device location ----
+
+// Retrieve the user's device location and load its weather
+async function useCurrentLocation() {
+  // Invalidate any pending location searches
+  clearTimeout(locationSearchTimer);
+  locationSearchRequestId += 1;
+
+  locationResults.replaceChildren();
+  locationSearchInput.value = "";
+  locationSearchStatus.textContent = "Finding your location...";
+  setLocationControlsDisabled(true);
+
+  try {
+    const location = await getDeviceLocation();
+
+    locationSearchStatus.textContent = "";
+
+    await loadWeather(location, false);
+
+  } catch (error) {
+    locationSearchStatus.textContent =
+      "Unable to access your location. Please search instead.";
+
+    console.error(error);
+
+  } finally {
+    setLocationControlsDisabled(false);
+  }
+}
+
 // ---- Forecast selection ----
 
 // Display weather for the selected forecast time
@@ -202,10 +240,8 @@ function showSelectedForecast() {
 
 // ---- Temperature sensitivity ----
 
-// Update preferences and recalculate clothing recommendations
-function handleSensitivityChange() {
-  const sensitivity = Number(sensitivitySlider.value);
-
+// Update the displayed sensitivity label
+function updateSensitivityLabel(sensitivity) {
   const labels = [
     "Feel much colder",
     "Feel slightly colder",
@@ -215,11 +251,20 @@ function handleSensitivityChange() {
   ];
 
   sensitivityLabel.textContent = labels[sensitivity + 2];
+}
 
+// Save the user's preference and recalculate recommendations
+function handleSensitivityChange() {
+  const sensitivity = Number(sensitivitySlider.value);
+
+  updateSensitivityLabel(sensitivity);
+  saveSensitivity(sensitivity);
   showSelectedForecast();
 }
 
 // ---- Event listeners ----
+
+currentLocationButton.addEventListener("click", useCurrentLocation);
 
 locationSearchInput.addEventListener("input", () => {
   queueLocationSearch();
@@ -249,6 +294,11 @@ settingsBack.addEventListener("click", () => {
 
 
 // ---- Initialisation ----
+
+const savedSensitivity = getSavedSensitivity();
+
+sensitivitySlider.value = String(savedSensitivity);
+updateSensitivityLabel(savedSensitivity);
 
 const savedLocation = getSavedLocation();
 

@@ -225,6 +225,7 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
   display: none;
 }
 
+
 /* ---- Location search results ---- */
 
 #location-results {
@@ -237,6 +238,7 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
   overflow-y: auto;
 }
 
+#current-location-button,
 #location-results button {
   width: 100%;
   min-height: 44px;
@@ -250,15 +252,36 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
   cursor: pointer;
 }
 
+#current-location-button:hover,
 #location-results button:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
+#current-location-button:disabled,
 #location-results button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
+
+/* ---- Device location ---- */
+
+#current-location-button {
+  text-align: center;
+  font-weight: 600;
+}
+
+.location-privacy-note {
+  margin: 8px 0 16px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+
+/* ---- Keyboard accessibility ---- */
+
+#current-location-button:focus-visible,
 #location-search:focus-visible,
 #location-results button:focus-visible {
   outline: 2px solid #a7d9ff;
