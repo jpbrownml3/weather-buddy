@@ -1,5 +1,10 @@
 // ---- Imports ----
 
+import {
+  saveLocation,
+  getSavedLocation
+} from "./preferences.js";
+
 import { fetchLocations, fetchWeather } from "./api.js";
 
 import {
@@ -44,7 +49,7 @@ function showWeatherStatus(message) {
 
 // Retrieve and display weather for the selected location
 async function loadWeather(location) {
-  
+
   if (!location) {
     return;
   }
@@ -62,14 +67,15 @@ async function loadWeather(location) {
       weatherData.current,
       ...weatherData.hourly.slice(1)
     ];
-    
+
     forecastSlider.max = weatherTimeline.length - 1;
     forecastSlider.value = "0";
     forecastSlider.disabled = false;
-    
+
     updateWeather(weatherTimeline[0]);
+    saveLocation(location);
     setLocationPanelOpen(false);
-  
+
   } catch (error) {
     showWeatherStatus("Unable to load weather data.");
     console.error(error);
@@ -244,5 +250,11 @@ settingsBack.addEventListener("click", () => {
 
 // ---- Initialisation ----
 
-showWeatherStatus("Search for a location to get started.");
-setLocationPanelOpen(true);
+const savedLocation = getSavedLocation();
+
+if (savedLocation) {
+  loadWeather(savedLocation);
+} else {
+  showWeatherStatus("Search for a location to get started.");
+  setLocationPanelOpen(true);
+}
