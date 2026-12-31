@@ -4,7 +4,9 @@ import { getDeviceLocation } from "./geolocation.js";
 
 import {
   saveLocation,
-  getSavedLocation
+  getSavedLocation,
+  saveSensitivity,
+  getSavedSensitivity
 } from "./preferences.js";
 
 import { fetchLocations, fetchWeather } from "./api.js";
@@ -238,10 +240,8 @@ function showSelectedForecast() {
 
 // ---- Temperature sensitivity ----
 
-// Update preferences and recalculate clothing recommendations
-function handleSensitivityChange() {
-  const sensitivity = Number(sensitivitySlider.value);
-
+// Update the displayed sensitivity label
+function updateSensitivityLabel(sensitivity) {
   const labels = [
     "Feel much colder",
     "Feel slightly colder",
@@ -251,7 +251,14 @@ function handleSensitivityChange() {
   ];
 
   sensitivityLabel.textContent = labels[sensitivity + 2];
+}
 
+// Save the user's preference and recalculate recommendations
+function handleSensitivityChange() {
+  const sensitivity = Number(sensitivitySlider.value);
+
+  updateSensitivityLabel(sensitivity);
+  saveSensitivity(sensitivity);
   showSelectedForecast();
 }
 
@@ -287,6 +294,11 @@ settingsBack.addEventListener("click", () => {
 
 
 // ---- Initialisation ----
+
+const savedSensitivity = getSavedSensitivity();
+
+sensitivitySlider.value = String(savedSensitivity);
+updateSensitivityLabel(savedSensitivity);
 
 const savedLocation = getSavedLocation();
 
