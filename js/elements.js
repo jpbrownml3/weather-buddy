@@ -1,7 +1,7 @@
 // ---- Element references ----
 
-const locationSelect =
-  document.getElementById("location-select");
+const locationResults =
+  document.getElementById("location-results");
 
 const locationSearchForm =
   document.getElementById("location-search-form");
@@ -11,9 +11,6 @@ const locationSearchInput =
 
 const locationSearchStatus =
   document.getElementById("location-search-status");
-
-const locationSearchButton =
-  locationSearchForm.querySelector("button");
 
 const forecastSlider =
   document.getElementById("forecast-slider");
@@ -51,11 +48,10 @@ const settingsBack =
   // ---- Exports ----
 
 export {
-  locationSelect,
+  locationResults,
   locationSearchForm,
   locationSearchInput,
   locationSearchStatus,
-  locationSearchButton,
   forecastSlider,
   forecastTime,
   sensitivitySlider,

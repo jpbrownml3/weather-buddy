@@ -7,9 +7,8 @@ import {
 } from "./recommendations.js";
 
 import {
-  locationSelect,
+  locationResults,
   locationSearchInput,
-  locationSearchButton,
   forecastSlider,
   forecastTime,
   sensitivitySlider,
@@ -87,9 +86,11 @@ function renderWeatherStatus(message) {
 
 // Prevent interactions while location requests are running
 function setLocationControlsDisabled(disabled) {
-  locationSelect.disabled = disabled;
   locationSearchInput.disabled = disabled;
-  locationSearchButton.disabled = disabled;
+
+  for (const button of locationResults.querySelectorAll("button")) {
+    button.disabled = disabled;
+  }
 }
 
 // Control visibility of the location search panel

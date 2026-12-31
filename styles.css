@@ -193,12 +193,76 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
 
 /* ---- Location controls ---- */
 
-#location-search,
-#location-select {
+#location-search-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+#location-search {
   box-sizing: border-box;
   width: 100%;
+  min-height: 44px;
+  padding: 12px;
   font: inherit;
-  padding: 8px;
+  color: var(--text-primary);
+  background: rgba(7, 18, 54, 0.35);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+}
+
+#location-search::placeholder {
+  color: var(--text-secondary);
+}
+
+#location-search-status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+#location-search-status:empty {
+  display: none;
+}
+
+/* ---- Location search results ---- */
+
+#location-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#location-results button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--panel-background);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#location-results button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+#location-results button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#location-search:focus-visible,
+#location-results button:focus-visible {
+  outline: 2px solid #a7d9ff;
+  outline-offset: -2px;
 }
 
 /* ---- Weather metrics ---- */
