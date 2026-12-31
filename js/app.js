@@ -1,9 +1,14 @@
 // ---- Imports ----
 
+import {
+  saveLocation,
+  getSavedLocation
+} from "./preferences.js";
+
 import { fetchLocations, fetchWeather } from "./api.js";
 
 import {
-  locationSelect,
+  locationResults,
   locationSearchForm,
   locationSearchInput,
   locationSearchStatus,
@@ -27,37 +32,11 @@ import {
 } from "./ui.js";
 
 
-// ---- Configuration ----
-
-let locations = {
-  edinburgh: {
-    name: "Edinburgh",
-    latitude: 55.95,
-    longitude: -3.19
-  },
-  glasgow: {
-    name: "Glasgow",
-    latitude: 55.86,
-    longitude: -4.25
-  },
-  london: {
-    name: "London",
-    latitude: 51.51,
-    longitude: -0.13
-  },
-  manchester: {
-    name: "Manchester",
-    latitude: 53.48,
-    longitude: -2.24
-  }
-};
-
 // ---- Application state ----
 
 let weatherTimeline = [];
-
-
-
+let locationSearchTimer = null;
+let locationSearchRequestId = 0;
 
 
 // ---- Weather loading ----
@@ -69,13 +48,16 @@ function showWeatherStatus(message) {
 }
 
 // Retrieve and display weather for the selected location
-async function loadWeather() {
+async function loadWeather(location) {
+
+  if (!location) {
+    return;
+  }
+
   setLocationControlsDisabled(true);
   showWeatherStatus("Loading weather...");
 
   try {
-    const location = locations[locationSelect.value];
-
     activeLocation.textContent = location.name;
 
     const weatherData = await fetchWeather(location);
@@ -85,77 +67,90 @@ async function loadWeather() {
       weatherData.current,
       ...weatherData.hourly.slice(1)
     ];
-    
+
     forecastSlider.max = weatherTimeline.length - 1;
     forecastSlider.value = "0";
     forecastSlider.disabled = false;
-    
+
     updateWeather(weatherTimeline[0]);
+    saveLocation(location);
     setLocationPanelOpen(false);
-  
+
   } catch (error) {
     showWeatherStatus("Unable to load weather data.");
     console.error(error);
   } finally {
     setLocationControlsDisabled(false);
   }
+
 }
 
 
 // ---- Location search ----
 
-// Populate the dropdown with matching locations
+// Display matching locations as clickable search results
 function populateLocations(results) {
-  locations = {};
-
-  const placeholder = document.createElement("option");
-  placeholder.textContent = "Choose a location";
-  placeholder.value = "";
-  placeholder.disabled = true;
-  placeholder.selected = true;
-
-  locationSelect.replaceChildren(placeholder);
+  locationResults.replaceChildren();
 
   for (const result of results) {
-    const locationId = String(result.id);
-
-    locations[locationId] = {
+    const location = {
       name: result.name,
       latitude: result.latitude,
       longitude: result.longitude
     };
 
-    const option = document.createElement("option");
+    const listItem = document.createElement("li");
+    const button = document.createElement("button");
 
-    option.value = locationId;
-    option.textContent =
+    button.type = "button";
+
+    button.textContent =
       [result.name, result.admin2, result.admin1]
         .filter(Boolean)
         .join(", ");
 
-    locationSelect.appendChild(option);
-  }
+    button.addEventListener("click", () => {
+      loadWeather(location);
+    });
 
-  showWeatherStatus("Select a location.");
+    listItem.appendChild(button);
+    locationResults.appendChild(listItem);
+  }
 }
 
-// Handle location search submissions
-async function searchLocations(event) {
-  event.preventDefault();
+// Validate the search input and schedule a location search
+// Wait for the user to finish typing to avoid unnecessary API requests
+function queueLocationSearch(delay = 300) {
+  clearTimeout(locationSearchTimer);
+
+  locationSearchRequestId += 1;
+  const requestId = locationSearchRequestId;
 
   const searchTerm = locationSearchInput.value.trim();
 
+  locationResults.replaceChildren();
+  locationSearchStatus.textContent = "";
+
   if (searchTerm.length < 2) {
-    locationSearchStatus.textContent =
-      "Enter at least two characters.";
     return;
   }
 
+  locationSearchTimer = setTimeout(() => {
+    searchLocations(searchTerm, requestId);
+  }, delay);
+}
+
+// Retrieve matching locations from the API
+async function searchLocations(searchTerm, requestId) {
   locationSearchStatus.textContent = "Searching...";
-  setLocationControlsDisabled(true);
 
   try {
     const results = await fetchLocations(searchTerm);
+
+    // Ignore responses from outdated searches
+    if (requestId !== locationSearchRequestId) {
+      return;
+    }
 
     if (results.length === 0) {
       locationSearchStatus.textContent = "No matching locations.";
@@ -166,11 +161,14 @@ async function searchLocations(event) {
 
     locationSearchStatus.textContent =
       `${results.length} locations found.`;
+
   } catch (error) {
+    if (requestId !== locationSearchRequestId) {
+      return;
+    }
+
     locationSearchStatus.textContent = "Location search failed.";
     console.error(error);
-  } finally {
-    setLocationControlsDisabled(false);
   }
 }
 
@@ -223,8 +221,15 @@ function handleSensitivityChange() {
 
 // ---- Event listeners ----
 
-locationSelect.addEventListener("change", loadWeather);
-locationSearchForm.addEventListener("submit", searchLocations);
+locationSearchInput.addEventListener("input", () => {
+  queueLocationSearch();
+});
+
+locationSearchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  queueLocationSearch(0);
+});
+
 forecastSlider.addEventListener("input", showSelectedForecast);
 sensitivitySlider.addEventListener("input", handleSensitivityChange);
 
@@ -245,4 +250,11 @@ settingsBack.addEventListener("click", () => {
 
 // ---- Initialisation ----
 
-loadWeather();
+const savedLocation = getSavedLocation();
+
+if (savedLocation) {
+  loadWeather(savedLocation);
+} else {
+  showWeatherStatus("Search for a location to get started.");
+  setLocationPanelOpen(true);
+}

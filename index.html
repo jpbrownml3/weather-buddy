@@ -17,7 +17,7 @@
 
       <header class="app-header">
         <button type="button" id="location-toggle" aria-expanded="false" aria-controls="location-panel">
-          <span id="active-location">Edinburgh</span>
+          <span id="active-location">Choose location</span>
           <span aria-hidden="true">▾</span>
         </button>
 
@@ -30,17 +30,18 @@
       <section class="weather-card location-panel" id="location-panel" hidden>
         <form id="location-search-form">
           <label for="location-search">Search UK locations</label>
-          <input type="search" id="location-search" minlength="2" required>
-          <button type="submit">Search</button>
+          <input
+            type="search"
+            id="location-search"
+            placeholder="Search for a town or city"
+            autocomplete="off"
+            minlength="2"
+            required
+          >
+
         </form>
         <p id="location-search-status" role="status"></p>
-        <label for="location-select">Location</label>
-        <select id="location-select">
-          <option value="edinburgh">Edinburgh</option>
-          <option value="glasgow">Glasgow</option>
-          <option value="london">London</option>
-          <option value="manchester">Manchester</option>
-        </select>
+        <ul id="location-results" aria-label="Location search results"></ul>
       </section>
 
       <section class="weather-card weather-summary">
