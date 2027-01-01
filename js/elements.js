@@ -48,6 +48,21 @@ const dashboardView =
 const settingsBack =
   document.getElementById("settings-back");
 
+const outfitLayout =
+  document.getElementById("outfit-layout");
+
+const avatarBody =
+  document.getElementById("avatar-body");
+
+const avatarHat =
+  document.getElementById("avatar-hat");
+
+const avatarHood =
+  document.getElementById("avatar-hood");
+
+const clothingList =
+  document.getElementById("clothing-list");
+
   // ---- Exports ----
 
 export {
@@ -66,5 +81,10 @@ export {
   settingsToggle,
   settingsPanel,
   dashboardView,
-  settingsBack
+  settingsBack,
+  outfitLayout,
+  avatarBody,
+  avatarHat,
+  avatarHood,
+  clothingList
 };

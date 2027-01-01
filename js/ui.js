@@ -18,8 +18,12 @@ import {
   settingsToggle,
   settingsPanel,
   dashboardView,
-  settingsBack
+  settingsBack,
+  outfitLayout,
+  clothingList
 } from "./elements.js";
+
+import { renderAvatar } from "./avatar.js";
 
 // ---- User interface functions ----
 
@@ -33,6 +37,24 @@ function updateWeatherBackground(weather) {
 
   document.body.dataset.weatherCondition =
     getWeatherCategory(weather.weatherCode);
+}
+
+// Display the recommended outfit as individual clothing items
+function renderOutfit(clothingItems) {
+  clothingList.replaceChildren();
+
+  for (const itemId of clothingItems) {
+    const listItem = document.createElement("li");
+
+    listItem.textContent = getClothingLabel(itemId);
+
+    clothingList.appendChild(listItem);
+  }
+
+  document.getElementById("clothing-recommendation").textContent = "";
+
+  outfitLayout.hidden = false;
+  renderAvatar(clothingItems);
 }
 
 // Update the user interface
@@ -65,8 +87,7 @@ function updateWeather(weather) {
     weather.weatherCode
   );
 
-  document.getElementById("clothing-recommendation").textContent =
-    clothingItems.map(getClothingLabel).join(", ");
+  renderOutfit(clothingItems);
 }
 
 // Clear weather readings and display the application status
@@ -82,6 +103,8 @@ function renderWeatherStatus(message) {
   document.getElementById("wind-speed-value").textContent = "-- mph";
   document.getElementById("humidity-value").textContent = "--%";
   document.getElementById("precipitation-chance-value").textContent = "--%";
+  clothingList.replaceChildren();
+  outfitLayout.hidden = true;
   document.getElementById("clothing-recommendation").textContent = message;
 }
 

@@ -1,0 +1,26 @@
+[
+  {
+    "items": ["waterproofLayer"],
+    "spriteIndex": 1
+  },
+  {
+    "items": ["heavyWinterCoat", "winterJacket"],
+    "spriteIndex": 0
+  },
+  {
+    "items": ["warmJacket", "lightJacket"],
+    "spriteIndex": 2
+  },
+  {
+    "items": ["jumper", "lightJumper"],
+    "spriteIndex": 3
+  },
+  {
+    "items": ["shorts"],
+    "spriteIndex": 5
+  },
+  {
+    "items": ["tShirt"],
+    "spriteIndex": 4
+  }
+]
