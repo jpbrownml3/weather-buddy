@@ -329,6 +329,112 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
   text-align: right;
 }
 
+/* ---- Outfit panel ---- */
+
+.outfit-panel h2 {
+  margin-top: 0;
+}
+
+#clothing-recommendation:empty {
+  display: none;
+}
+
+.outfit-layout:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-stage {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: rgba(7, 18, 54, 0.2);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.clothing-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.clothing-list li + li {
+  margin-top: 6px;
+}
+
+/* ---- Avatar layers ---- */
+
+.avatar {
+  position: relative;
+  width: 84%;
+  aspect-ratio: 0.56;
+}
+
+.avatar-sprite {
+  position: absolute;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.avatar-body {
+  width: 110%;
+  left: -5%;
+  bottom: 0;
+  background-image: url("assets/avatar/avatar-bodies.png");
+  background-size: 300% 200%;
+  background-position: 50% 100%;
+}
+
+.avatar-head {
+  width: 100%;
+  top: 0;
+  left: 0;
+  background-image: url("assets/avatar/avatar-heads.png");
+  background-size: 200% 100%;
+  background-position: 0% 0%;
+}
+
+.avatar-eyes {
+  width: 70%;
+  left: 15%;
+  top: 5%;
+  background-image: url("assets/avatar/avatar-features.png");
+  background-size: 300% 300%;
+  background-position: 0% 0%;
+}
+
+.avatar-hair {
+  width: 106%;
+  top: -5%;
+  left: -3%;
+  background-image: url("assets/avatar/avatar-hair.png");
+  background-size: 300% 200%;
+  background-position: 0% 0%;
+}
+
+.avatar-hat {
+  width: 115%;
+  left: -7.5%;
+  top: -18%;
+  background-image: url("assets/avatar/avatar-features.png");
+  background-size: 300% 300%;
+  background-position: 50% 100%;
+}
+
+.avatar-hood {
+  width: 117%;
+  left: -8.5%;
+  top: -6%;
+  background-image: url("assets/avatar/avatar-features.png");
+  background-size: 300% 300%;
+  background-position: 100% 100%;
+}
+
+
 /* ---- Range controls ---- */
 
 input[type="range"] {

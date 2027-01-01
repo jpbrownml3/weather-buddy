@@ -19,6 +19,21 @@ the Weather Buddy project.
 | backgrounds/snowy-day.png | Snowy daytime sky | 2026-12-29 |
 | backgrounds/snowy-night.png | Snowy night-time sky | 2026-12-29 |
 
+## Avatar
+
+Original AI-generated artwork recovered from the
+Weather Buddy design prototype on 2026-12-31.
+
+| File | Description |
+|---|---|
+| avatar/avatar-bodies.png | Six clothed body sprites |
+| avatar/avatar-heads.png | Base head artwork |
+| avatar/avatar-hair.png | Hairstyle sprites |
+| avatar/avatar-features.png | Facial features and accessories |
+
+The clothed body sprites are temporary assets pending
+the development of individual garment layers.
+
 ## Usage and licensing
 
 Review the applicable usage terms and any third-party

@@ -91,10 +91,31 @@
         >
       </section>
 
+
       <section class="weather-card outfit-panel">
         <h2>What to wear</h2>
+
         <p id="clothing-recommendation">--</p>
+
+        <div class="outfit-layout" id="outfit-layout" hidden>
+
+        <div class="avatar-stage" id="avatar-stage" aria-hidden="true">
+          <div class="avatar">
+
+            <div class="avatar-sprite avatar-body" id="avatar-body"></div>
+            <div class="avatar-sprite avatar-head"></div>
+            <div class="avatar-sprite avatar-eyes"></div>
+            <div class="avatar-sprite avatar-hair"></div>
+            <div class="avatar-sprite avatar-hat" id="avatar-hat" hidden></div>
+            <div class="avatar-sprite avatar-hood" id="avatar-hood" hidden></div>
+
+          </div>
+        </div>
+
+          <ul class="clothing-list" id="clothing-list" aria-label="Recommended clothing"></ul>
+        </div>
       </section>
+
 
       <footer class="data-attribution">
         Weather data by
@@ -105,7 +126,7 @@
 
     </div>
 
-    
+
 <section class="settings-panel" id="settings-panel" hidden>
   <button type="button" id="settings-back">← Back</button>
 
