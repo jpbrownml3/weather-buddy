@@ -416,25 +416,6 @@ body[data-weather-theme="night"][data-weather-condition="snowy"] {
   background-position: 0% 0%;
 }
 
-.avatar-hat {
-  width: 115%;
-  left: -7.5%;
-  top: -18%;
-  background-image: url("assets/avatar/avatar-features.png");
-  background-size: 300% 300%;
-  background-position: 50% 100%;
-}
-
-.avatar-hood {
-  width: 117%;
-  left: -8.5%;
-  top: -6%;
-  background-image: url("assets/avatar/avatar-features.png");
-  background-size: 300% 300%;
-  background-position: 100% 100%;
-}
-
-
 /* ---- Range controls ---- */
 
 input[type="range"] {

@@ -1,0 +1,151 @@
+[
+  {
+    "id": "yellowRainHood",
+    "item": "waterproofLayer",
+    "slot": "headwear",
+    "image": "assets/avatar/avatar-features.png",
+    "sheet": {
+      "columns": 3,
+      "rows": 3,
+      "index": 8
+    },
+    "placement": {
+      "width": 117,
+      "left": -8.5,
+      "top": -6
+    }
+  },
+  {
+    "id": "blueWinterHat",
+    "item": "hat",
+    "slot": "headwear",
+    "image": "assets/avatar/avatar-features.png",
+    "sheet": {
+      "columns": 3,
+      "rows": 3,
+      "index": 7
+    },
+    "placement": {
+      "width": 115,
+      "left": -7.5,
+      "top": -18
+    }
+  },
+  {
+  "id": "basicBody",
+  "item": null,
+  "slot": "base",
+  "image": "assets/avatar/avatar-modular-basic.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 0 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "redTShirt",
+  "item": "tShirt",
+  "slot": "top",
+  "image": "assets/avatar/avatar-modular-basic.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 1 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "navyTrousers",
+  "item": "trousers",
+  "slot": "bottom",
+  "image": "assets/avatar/avatar-modular-basic.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 2 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "blueTrainers",
+  "item": "trainers",
+  "slot": "footwear",
+  "image": "assets/avatar/avatar-modular-basic.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 3 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "greenJumper",
+  "item": "jumper",
+  "slot": "top",
+  "image": "assets/avatar/avatar-modular-casual.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 0 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "blueLightJumper",
+  "item": "lightJumper",
+  "slot": "top",
+  "image": "assets/avatar/avatar-modular-casual.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 1 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "navyShorts",
+  "item": "shorts",
+  "slot": "bottom",
+  "image": "assets/avatar/avatar-modular-casual.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 2 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "brownBoots",
+  "item": "boots",
+  "slot": "footwear",
+  "image": "assets/avatar/avatar-modular-casual.png",
+  "sheet": { "columns": 2, "rows": 2, "index": 3 },
+  "placement": { "width": 110, "left": -5, "top": 38.4 }
+},
+{
+  "id": "yellowRaincoat",
+  "item": "waterproofLayer",
+  "slot": "outerwear",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 4 },
+  "placement": { "width": 92, "height": 44, "left": 4, "top": 39 }
+},
+{
+  "id": "bluePufferCoat",
+  "item": "heavyWinterCoat",
+  "slot": "outerwear",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 0 },
+  "placement": { "width": 92, "height": 44, "left": 4, "top": 39 }
+},
+{
+  "id": "navyWinterJacket",
+  "item": "winterJacket",
+  "slot": "outerwear",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 1 },
+  "placement": { "width": 92, "height": 44, "left": 4, "top": 39 }
+},
+{
+  "id": "oliveWarmJacket",
+  "item": "warmJacket",
+  "slot": "outerwear",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 2 },
+  "placement": { "width": 92, "height": 44, "left": 4, "top": 39 }
+},
+{
+  "id": "blueLightJacket",
+  "item": "lightJacket",
+  "slot": "outerwear",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 3 },
+  "placement": { "width": 92, "height": 44, "left": 4, "top": 39 }
+},
+{
+  "id": "yellowGloves",
+  "item": "gloves",
+  "slot": "gloves",
+  "image": "assets/avatar/avatar-modular-outerwear.png",
+  "sheet": { "columns": 3, "rows": 2, "index": 5 },
+  "placement": {
+    "width": 78,
+    "height": 36,
+    "left": 11,
+    "top": 47
+  }
+}
+]
