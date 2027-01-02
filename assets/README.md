@@ -30,6 +30,9 @@ Weather Buddy design prototype on 2026-12-31.
 | avatar/avatar-heads.png | Base head artwork |
 | avatar/avatar-hair.png | Hairstyle sprites |
 | avatar/avatar-features.png | Facial features and accessories |
+| avatar/avatar-modular-basic.png | Experimental modular body, T-shirt, trousers and trainers |
+| avatar/avatar-modular-casual.png | Modular jumpers, shorts and boots |
+| avatar/avatar-modular-outerwear.png | Modular coats, jackets and gloves |
 
 The clothed body sprites are temporary assets pending
 the development of individual garment layers.

@@ -54,11 +54,26 @@ const outfitLayout =
 const avatarBody =
   document.getElementById("avatar-body");
 
-const avatarHat =
-  document.getElementById("avatar-hat");
+const avatarBase =
+  document.getElementById("avatar-base");
 
-const avatarHood =
-  document.getElementById("avatar-hood");
+const avatarBottom =
+  document.getElementById("avatar-bottom");
+
+const avatarTop =
+  document.getElementById("avatar-top");
+
+const avatarFootwear =
+  document.getElementById("avatar-footwear");
+
+const avatarOuterwear =
+  document.getElementById("avatar-outerwear");
+
+const avatarGloves =
+  document.getElementById("avatar-gloves");
+
+const avatarHeadwear =
+  document.getElementById("avatar-headwear");
 
 const clothingList =
   document.getElementById("clothing-list");
@@ -84,7 +99,12 @@ export {
   settingsBack,
   outfitLayout,
   avatarBody,
-  avatarHat,
-  avatarHood,
+  avatarBase,
+  avatarBottom,
+  avatarTop,
+  avatarFootwear,
+  avatarOuterwear,
+  avatarGloves,
+  avatarHeadwear,
   clothingList
 };
